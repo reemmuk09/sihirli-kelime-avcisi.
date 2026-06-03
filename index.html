@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sihirli Kelime Avcısı v5.0</title>
+    <style>
+        :root { --forest-green: #2d6a4f; --soft-yellow: #ffb703; }
+        body { background: #d8f3dc; margin: 0; padding: 20px; font-family: 'Comic Sans MS', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        #game-box { background: #fff; border: 8px solid var(--forest-green); border-radius: 50px; max-width: 700px; width: 100%; padding: 40px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        h1 { color: var(--forest-green); margin-bottom: 20px; }
+        .score-board { font-size: 20px; font-weight: bold; color: #1b4332; margin-bottom: 20px; }
+        #chest { background: #6a04f4; color: white; padding: 20px; border-radius: 30px; font-size: 30px; font-weight: bold; border: 5px solid #fff; box-shadow: 0 10px 20px rgba(106,4,244,0.3); margin-bottom: 20px; }
+        #balloon-area { height: 280px; position: relative; border: 3px dashed #b7e4c7; border-radius: 30px; background: #f8f9fa; }
+        .balloon { position: absolute; width: 90px; height: 110px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; animation: floatUp 4s linear infinite; box-shadow: inset -5px -5px 0 rgba(0,0,0,0.1); }
+        @keyframes floatUp { 0% { transform: translateY(280px); } 100% { transform: translateY(-150px); } }
+        .pop { animation: popAnim 0.3s forwards; }
+        @keyframes popAnim { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+        .restart-btn { background: #ff9e00; color: white; border: none; padding: 15px 40px; font-size: 20px; border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <h1>🏹 Sihirli Kelime Avcısı v5.0</h1>
+    <div class="score-board">Skor: <span id="score">0</span></div>
+    <div id="chest">Yükleniyor...</div>
+    <div id="balloon-area"></div>
+    <div id="msg" style="font-size: 22px; font-weight: bold; margin-top: 15px;"></div>
+</div>
+
+<script>
+    const data = [
+        { word: "Kırmızı", correct: "Al", fakes: ["Beyaz", "Sarı"] },
+        { word: "Mektep", correct: "Okul", fakes: ["Sınıf", "Bahçe"] },
+        { word: "Ak", correct: "Beyaz", fakes: ["Siyah", "Yeşil"] },
+        { word: "Öğretmen", correct: "Muallim", fakes: ["Öğrenci", "Müdür"] },
+        { word: "Doktor", correct: "Hekim", fakes: ["Hemşire", "Hasta"] },
+        { word: "Siyah", correct: "Kara", fakes: ["Gri", "Mavi"] }
+    ];
+
+    let currentIdx = 0, score = 0;
+
+    function initGame() {
+        score = 0; currentIdx = 0;
+        updateScore();
+        nextRound();
+    }
+
+    function updateScore() { document.getElementById('score').innerText = score; }
+
+    function nextRound() {
+        const area = document.getElementById('balloon-area');
+        const msg = document.getElementById('msg');
+        area.innerHTML = "";
+        
+        if (currentIdx >= data.length) {
+            document.getElementById('chest').innerText = "Tebrikler!";
+            area.innerHTML = "<h2>🎉 Tüm Kelimeleri Avladın! 🎉</h2><button class='restart-btn' onclick='initGame()'>Yeniden Başla</button>";
+            return;
+        }
+
+        const round = data[currentIdx];
+        document.getElementById('chest').innerText = round.word;
+        const options = [round.correct, ...round.fakes].sort(() => Math.random() - 0.5);
+
+        options.forEach((opt, i) => {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.innerText = opt;
+            b.style.backgroundColor = ['#e63946', '#457b9d', '#f4a261'][i];
+            b.style.left = (15 + i * 25) + "%";
+            b.style.animationDelay = (i * 0.5) + "s";
+            b.onclick = () => {
+                if (opt === round.correct) {
+                    score += 20; updateScore();
+                    b.className = 'balloon pop';
+                    msg.innerText = "🎯 Doğru! Harika av!";
+                    currentIdx++;
+                    setTimeout(nextRound, 1500);
+                } else {
+                    msg.innerText = "❌ Yanlış! Tekrar dene.";
+                }
+            };
+            area.appendChild(b);
+        });
+    }
+
+    initGame();
+</script>
+</body>
+</html>
